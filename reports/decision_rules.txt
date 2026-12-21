@@ -1,0 +1,23 @@
+# Decision rules of a depth-3 tree fitted on the training set.
+# Feature 'odor_n' = 1 means odor code 'n'; codes are listed in data/README.md.
+# Educational example only: not a guide for deciding whether a mushroom is edible.
+
+|--- odor_n <= 0.50
+|   |--- stalk-root_c <= 0.50
+|   |   |--- stalk-surface-below-ring_y <= 0.50
+|   |   |   |--- class: poisonous
+|   |   |--- stalk-surface-below-ring_y >  0.50
+|   |   |   |--- class: edible
+|   |--- stalk-root_c >  0.50
+|   |   |--- habitat_d <= 0.50
+|   |   |   |--- class: edible
+|   |   |--- habitat_d >  0.50
+|   |   |   |--- class: poisonous
+|--- odor_n >  0.50
+|   |--- spore-print-color_r <= 0.50
+|   |   |--- stalk-surface-below-ring_y <= 0.50
+|   |   |   |--- class: edible
+|   |   |--- stalk-surface-below-ring_y >  0.50
+|   |   |   |--- class: poisonous
+|   |--- spore-print-color_r >  0.50
+|   |   |--- class: poisonous
