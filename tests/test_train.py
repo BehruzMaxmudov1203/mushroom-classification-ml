@@ -1,4 +1,3 @@
-import inspect
 import zipfile
 
 import numpy as np
@@ -42,10 +41,47 @@ def test_unknown_category_at_prediction_time():
     assert pipe.predict(unseen).shape == (1,)
 
 
-def test_model_selection_never_sees_test_data():
-    params = inspect.signature(train.cross_validate_models).parameters
-    assert not any("test" in name for name in params)
-    assert list(inspect.signature(train.select_model).parameters) == ["cv_results"]
+def test_only_the_final_evaluation_and_the_diagnostics_see_test_rows(monkeypatch, split):
+    """Spy on run(): every training-side step receives training rows only."""
+    test_rows = set(split[1].index)
+    seen = []
+
+    def spy(name):
+        original = getattr(train, name)
+
+        def wrapper(X, *args, **kwargs):
+            seen.append((name, set(X.index)))
+            return original(X, *args, **kwargs)
+
+        monkeypatch.setattr(train, name, wrapper)
+
+    for name in (
+        "cross_validate_models",
+        "single_feature_accuracy",
+        "depth_curve",
+        "encoding_comparison",
+        "extract_rules",
+        "_cv_accuracy",
+    ):
+        spy(name)
+    evaluated = []
+    original_evaluate = train.evaluate_on_test
+
+    def evaluate(model, X, y):
+        evaluated.append(set(X.index))
+        return original_evaluate(model, X, y)
+
+    monkeypatch.setattr(train, "evaluate_on_test", evaluate)
+    tree = train.candidate_models()["Decision Tree"]
+    monkeypatch.setattr(train, "candidate_models", lambda random_state=42: {"Decision Tree": tree})
+
+    result = train.run()
+
+    assert {name for name, _ in seen} >= {"cross_validate_models", "_cv_accuracy"}
+    for name, rows in seen:
+        assert rows and rows.isdisjoint(test_rows), name
+    assert evaluated == [test_rows]
+    assert result["test"]["n_samples"] == len(test_rows)
 
 
 def _cv_table(rows):
@@ -74,7 +110,7 @@ def test_evaluate_on_test_counts_errors():
     assert metrics["accuracy"] == 0.5 and metrics["n_samples"] == 4
 
 
-def test_cross_validation_uses_training_rows_only(split):
+def test_cross_validation_reports_mean_and_std_per_model(split):
     X_train, _, y_train, _ = split
     table = train.cross_validate_models(
         X_train, y_train, models={"Decision Tree": train.candidate_models()["Decision Tree"]}
