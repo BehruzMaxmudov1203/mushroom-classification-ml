@@ -495,20 +495,26 @@ def save_visualizations(result: dict, output_dir: Path) -> list[Path]:
     fig.savefig(paths[-1], dpi=150)
     plt.close(fig)
 
+    # Points, not bars: the y-axis is zoomed in, and bar lengths would exaggerate
+    # differences of a few thousandths. Error bars stop at 1, the highest possible score.
     fig, ax = plt.subplots(figsize=(9, 5))
     x = np.arange(len(cv_results))
-    width = 0.38
-    for offset, metric, color in (
-        (-width / 2, "accuracy", "#3498db"),
-        (width / 2, "f1", "#9b59b6"),
+    offset = 0.12
+    for shift, metric, color, marker in (
+        (-offset, "accuracy", "#257de0", "o"),
+        (offset, "f1", "#f47230", "s"),
     ):
-        ax.bar(
-            x + offset,
-            cv_results[f"{metric}_mean"],
-            width,
-            yerr=cv_results[f"{metric}_std"],
+        mean = cv_results[f"{metric}_mean"].to_numpy()
+        std = cv_results[f"{metric}_std"].to_numpy()
+        ax.errorbar(
+            x + shift,
+            mean,
+            yerr=[std, np.minimum(std, 1.0 - mean)],
+            fmt=marker,
+            markersize=8,
             capsize=4,
-            label=f"{metric} (CV mean ± std)",
+            elinewidth=2,
+            label=f"{metric} (CV mean ± std, capped at 1)",
             color=color,
         )
     ax.set_xticks(x, cv_results.index, rotation=15)
@@ -518,8 +524,9 @@ def save_visualizations(result: dict, output_dir: Path) -> list[Path]:
             - cv_results[["accuracy_std", "f1_std"]].to_numpy()
         ).min()
     )
-    ax.set_ylim(max(0.0, lowest - 0.002), 1.0015)
-    ax.set_ylabel("Score")
+    ax.set_ylim(max(0.0, lowest - 0.001), 1.0005)
+    ax.set_ylabel("Score (axis does not start at 0)")
+    ax.grid(axis="x", visible=False)
     ax.set_title(f"{N_SPLITS}-fold cross-validation on the training set", fontweight="bold")
     ax.legend(loc="lower right")
     fig.tight_layout()
