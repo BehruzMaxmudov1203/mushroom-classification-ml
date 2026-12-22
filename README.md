@@ -150,6 +150,7 @@ The contract tests re-run the pipeline and check that `reports/metrics.json` and
 ## Limitations
 
 - **Do not use this model, or any model trained on this dataset, to decide whether a mushroom is edible.** According to the UCI description, the rows are hypothetical samples of 23 species of the Agaricus and Lepiota family derived from a field guide, and species of unknown edibility were merged into the poisonous class. The data cover a small part of real mushroom diversity, and in practice attributes such as odor would have to be judged by a person, which adds errors this dataset does not contain.
+- **Near-duplicate rows.** No test row is an exact copy of a training row, but every test row has at least 2 (median 9) training rows that differ from it in exactly one of the 21 attributes, and all of those rows have the same class. The perfect test score therefore shows that the classes are separable inside this generated table; it is not evidence that a model generalises. For scale, always predicting the more frequent class scores 0.5182 on the test set.
 - The near-perfect scores reflect how separable this benchmark is, not the quality of the models. A single split and 5-fold CV on 8,124 rows cannot show how a model behaves on mushrooms outside the dataset.
 - The selected model is not saved and there is no prediction interface; the project is an analysis, not an application.
 - The notebook in `notebooks/` is the original exploratory version and uses the superseded protocol.
