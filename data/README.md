@@ -1,10 +1,17 @@
 # Data: UCI Mushroom data set
 
 `mushrooms.csv` is a CSV copy of the UCI Machine Learning Repository Mushroom
-data set (8,124 rows, the `class` column and 22 nominal attributes). The
-pipeline falls back to the copy at
-`https://raw.githubusercontent.com/alishermutalov/praktikum-datasets/refs/heads/praktikum/mushrooms.csv`
-when the local file is missing.
+data set (8,124 rows, the `class` column and 22 nominal attributes). It is the
+file `agaricus-lepiota.data` from the UCI archive
+(<https://archive.ics.uci.edu/static/public/73/mushroom.zip>) with a header row
+added; the 8,124 data rows are unchanged and in the original order (checked
+against the archive in December 2026; the copy has no newline after the last
+row). If `mushrooms.csv` is missing, `src/train.py` downloads the archive,
+checks the SHA-256 of `agaricus-lepiota.data` and rebuilds the file.
+
+The original notebook loads the same data from a third-party GitHub copy
+(`alishermutalov/praktikum-datasets`); that copy is byte-identical to
+`mushrooms.csv`.
 
 According to the UCI description, the rows are hypothetical samples of 23
 species of gilled mushrooms in the Agaricus and Lepiota family, based on The

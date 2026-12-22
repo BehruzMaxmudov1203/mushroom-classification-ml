@@ -1,4 +1,5 @@
 import inspect
+import zipfile
 
 import numpy as np
 import pandas as pd
@@ -6,6 +7,8 @@ import pytest
 from sklearn.preprocessing import OneHotEncoder
 
 from src import train
+
+ROOT = train.ROOT
 
 
 def test_load_data_drops_constant_column(df):
@@ -111,3 +114,50 @@ def test_split_diagnostics_on_a_toy_split():
     assert result["train_rows_one_attribute_apart"] == {"min": 2, "median": 2.0, "max": 2}
     assert result["neighbours_with_the_other_class"] == 1
     assert result["majority_class_baseline_test_accuracy"] == 1.0
+
+
+def _uci_member() -> bytes:
+    """The committed CSV without its header row, as stored in the UCI archive."""
+    body = (ROOT / "data" / "mushrooms.csv").read_bytes().split(b"\n", 1)[1]
+    return body if body.endswith(b"\n") else body + b"\n"
+
+
+def _uci_archive(tmp_path, member: bytes) -> str:
+    path = tmp_path / "mushroom.zip"
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr(train.UCI_DATA_MEMBER, member)
+    return path.as_uri()
+
+
+def test_committed_csv_matches_the_uci_archive(tmp_path):
+    url = _uci_archive(tmp_path, _uci_member())
+    out = train.download_data(tmp_path / "data" / "mushrooms.csv", url=url)
+    committed = pd.read_csv(ROOT / "data" / "mushrooms.csv")
+    pd.testing.assert_frame_equal(pd.read_csv(out), committed)
+    assert list(committed.columns) == list(train.COLUMNS)
+
+
+def test_download_rejects_a_changed_archive(tmp_path):
+    extra_row = b"p,x,s,n,t,p,f,c,n,k,e,e,s,s,w,w,p,w,o,p,k,s,u\n"
+    url = _uci_archive(tmp_path, _uci_member() + extra_row)
+    with pytest.raises(ValueError, match="SHA-256"):
+        train.download_data(tmp_path / "mushrooms.csv", url=url)
+    assert not (tmp_path / "mushrooms.csv").exists()
+
+
+def test_missing_default_file_is_rebuilt(tmp_path, monkeypatch):
+    target = tmp_path / "data" / "mushrooms.csv"
+    monkeypatch.setattr(train, "DEFAULT_DATA_PATH", target)
+    monkeypatch.setattr(train, "UCI_ZIP_URL", _uci_archive(tmp_path, _uci_member()))
+    df = train.load_data(target)
+    assert target.exists()
+    assert df.shape == (8124, 22)
+
+
+def test_missing_custom_path_is_not_downloaded(tmp_path, monkeypatch):
+    def no_download(*args, **kwargs):
+        raise AssertionError("download attempted")
+
+    monkeypatch.setattr(train, "urlopen", no_download)
+    with pytest.raises(FileNotFoundError):
+        train.load_data(tmp_path / "missing.csv")

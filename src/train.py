@@ -26,11 +26,15 @@ decide whether a real mushroom is safe to eat.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import io
 import json
 import platform
 import sys
+import zipfile
 from collections.abc import Sequence
 from pathlib import Path
+from urllib.request import urlopen
 
 import numpy as np
 import pandas as pd
@@ -55,9 +59,35 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA_PATH = ROOT / "data" / "mushrooms.csv"
 DEFAULT_REPORTS_DIR = ROOT / "reports"
 DEFAULT_FIGURES_DIR = ROOT / "figures"
-FALLBACK_URL = (
-    "https://raw.githubusercontent.com/alishermutalov/praktikum-datasets/"
-    "refs/heads/praktikum/mushrooms.csv"
+# Official UCI archive; data/mushrooms.csv is its agaricus-lepiota.data file
+# with a header row added.
+UCI_ZIP_URL = "https://archive.ics.uci.edu/static/public/73/mushroom.zip"
+UCI_DATA_MEMBER = "agaricus-lepiota.data"
+UCI_DATA_SHA256 = "e65d082030501a3ebcbcd7c9f7c71aa9d28fdfff463bf4cf4716a3fe13ac360e"
+COLUMNS = (
+    "class",
+    "cap-shape",
+    "cap-surface",
+    "cap-color",
+    "bruises",
+    "odor",
+    "gill-attachment",
+    "gill-spacing",
+    "gill-size",
+    "gill-color",
+    "stalk-shape",
+    "stalk-root",
+    "stalk-surface-above-ring",
+    "stalk-surface-below-ring",
+    "stalk-color-above-ring",
+    "stalk-color-below-ring",
+    "veil-type",
+    "veil-color",
+    "ring-number",
+    "ring-type",
+    "spore-print-color",
+    "population",
+    "habitat",
 )
 
 TARGET = "class"
@@ -71,14 +101,35 @@ DEPTH_CURVE = (1, 2, 3, 4, 5, 6)
 CV_SCORING = ("accuracy", "f1", "precision", "recall")
 
 
+def download_data(destination: Path, url: str = UCI_ZIP_URL) -> Path:
+    """Rebuild ``mushrooms.csv`` from the UCI archive after checking its SHA-256."""
+    with urlopen(url, timeout=60) as response:
+        archive = response.read()
+    with zipfile.ZipFile(io.BytesIO(archive)) as zf:
+        raw = zf.read(UCI_DATA_MEMBER)
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != UCI_DATA_SHA256:
+        raise ValueError(
+            f"{UCI_DATA_MEMBER} from {url} has SHA-256 {digest}, expected {UCI_DATA_SHA256}"
+        )
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes((",".join(COLUMNS) + "\n").encode("ascii") + raw)
+    return destination
+
+
 def load_data(data_path: str | Path = DEFAULT_DATA_PATH) -> pd.DataFrame:
-    """Load the dataset (local file, else the original remote copy) and drop constant columns."""
+    """Load the dataset and drop constant columns.
+
+    If the default ``data/mushrooms.csv`` is missing, it is rebuilt from the UCI
+    archive. A custom path that does not exist is an error.
+    """
     path = Path(data_path)
-    if path.exists():
-        df = pd.read_csv(path)
-    else:
-        print(f"[WARN] {path} not found; downloading {FALLBACK_URL}")
-        df = pd.read_csv(FALLBACK_URL)
+    if not path.exists():
+        if path.resolve() != DEFAULT_DATA_PATH.resolve():
+            raise FileNotFoundError(f"{path} not found")
+        print(f"[WARN] {path} not found; downloading {UCI_ZIP_URL}")
+        download_data(path, url=UCI_ZIP_URL)
+    df = pd.read_csv(path)
     if TARGET not in df.columns:
         raise ValueError(f"column {TARGET!r} not found in {path}")
     return df.drop(columns=[c for c in CONSTANT_COLUMNS if c in df.columns])
