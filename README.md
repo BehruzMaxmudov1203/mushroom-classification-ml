@@ -102,7 +102,7 @@ The tree has 7 leaves and a CV accuracy of 0.9860 ± 0.0030. `odor_n > 0.50` mea
 
 ## Dataset
 
-UCI Machine Learning Repository, Mushroom data set: 8,124 rows (4,208 edible, 3,916 poisonous) and 22 nominal attributes. `stalk-root` uses `?` for missing values in 2,480 rows; the pipeline keeps `?` as its own category. Details and the code meanings: [`data/README.md`](data/README.md).
+UCI Machine Learning Repository, Mushroom data set: 8,124 rows (4,208 edible, 3,916 poisonous) and 22 nominal attributes. `stalk-root` uses `?` for missing values in 2,480 rows; the pipeline keeps `?` as its own category. The data set is distributed under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence ([doi:10.24432/C5959T](https://doi.org/10.24432/C5959T)). Details, citation and the code meanings: [`data/README.md`](data/README.md).
 
 ## Project structure
 

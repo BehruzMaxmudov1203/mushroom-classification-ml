@@ -16,6 +16,15 @@ unknown edibility were merged into the poisonous class.
 - `stalk-root` uses `?` for missing values (2,480 rows); the pipeline keeps
   `?` as its own category.
 
+## Source and licence
+
+Mushroom [Dataset]. (1981). UCI Machine Learning Repository.
+https://doi.org/10.24432/C5959T
+
+The UCI Machine Learning Repository distributes the data set under the
+Creative Commons Attribution 4.0 International licence
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
 ## Codebook
 
 Meanings of the codes that occur in `mushrooms.csv`, from the UCI attribute
