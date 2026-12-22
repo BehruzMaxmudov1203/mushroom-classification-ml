@@ -158,7 +158,7 @@ The contract tests re-run the pipeline, compare the fresh results with `reports/
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+The code is released under the MIT License, see [LICENSE](LICENSE). The data in `data/mushrooms.csv` are not covered by it: they come from the UCI Machine Learning Repository and are distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The citation is in [`data/README.md`](data/README.md).
 
 ## Authorship and AI assistance
 
