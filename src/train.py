@@ -12,6 +12,9 @@ Pipeline
 5. Interpretability: cross-validated accuracy of one-feature models, accuracy
    of shallow trees by depth, and the decision rules of a depth-limited tree
    (``sklearn.tree.export_text``).
+6. Split diagnostics: how close each test row is to the training rows, and the
+   test accuracy of always predicting the more frequent training class. They
+   describe the split and are not used to select a model.
 
 All numbers are written to ``reports/metrics.json``; the rules go to
 ``reports/decision_rules.txt``.
@@ -247,6 +250,42 @@ def extract_rules(
     return rules, pipeline
 
 
+def split_diagnostics(
+    X_train: pd.DataFrame,
+    X_test: pd.DataFrame,
+    y_train: np.ndarray,
+    y_test: np.ndarray,
+) -> dict:
+    """How close the test rows are to the training rows, and a majority-class baseline.
+
+    For every test row, count the training rows that differ from it in exactly
+    one attribute (Hamming distance 1) and check whether any of them has the
+    other class. Computed after model selection; not used by it.
+    """
+    distance = np.zeros((len(X_test), len(X_train)), dtype=np.int16)
+    for column in X_train.columns:
+        categories = pd.Index(sorted(set(X_train[column]) | set(X_test[column])))
+        test_codes = categories.get_indexer(X_test[column])
+        train_codes = categories.get_indexer(X_train[column])
+        distance += test_codes[:, None] != train_codes[None, :]
+    one_apart = distance == 1
+    neighbours = one_apart.sum(axis=1)
+    other_class = one_apart & (y_train[None, :] != y_test[:, None])
+    majority = int(np.bincount(y_train).argmax())
+    return {
+        "n_attributes": int(X_train.shape[1]),
+        "test_rows_with_exact_copy_in_train": int((distance == 0).any(axis=1).sum()),
+        "train_rows_one_attribute_apart": {
+            "min": int(neighbours.min()),
+            "median": float(np.median(neighbours)),
+            "max": int(neighbours.max()),
+        },
+        "test_rows_without_such_a_neighbour": int((neighbours == 0).sum()),
+        "neighbours_with_the_other_class": int(other_class.sum()),
+        "majority_class_baseline_test_accuracy": float(np.mean(y_test == majority)),
+    }
+
+
 def environment() -> dict[str, str]:
     return {
         "python": platform.python_version(),
@@ -295,6 +334,7 @@ def run(data_path: str | Path = DEFAULT_DATA_PATH, rules_depth: int = RULES_MAX_
             "selection": "highest mean CV F1 (poisonous = positive); ties: accuracy, "
             "lower std, candidate order",
             "test_set": "used once, for the selected model only",
+            "split_diagnostics": "computed after model selection; not used by it",
         },
         "cv_results": {name: row.to_dict() for name, row in cv_results.iterrows()},
         "selected_model": selected,
@@ -319,6 +359,7 @@ def run(data_path: str | Path = DEFAULT_DATA_PATH, rules_depth: int = RULES_MAX_
                 "cv_accuracy_std": rules_cv[1],
             },
         },
+        "split_diagnostics": split_diagnostics(X_train, X_test, y_train, y_test),
         "rules_text": rules,
         "environment": environment(),
         "_models": {

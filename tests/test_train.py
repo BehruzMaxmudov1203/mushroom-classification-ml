@@ -101,3 +101,13 @@ def test_missing_target_column_is_reported(tmp_path):
     path.write_text("odor,habitat\na,d\n")
     with pytest.raises(ValueError, match="class"):
         train.load_data(path)
+
+
+def test_split_diagnostics_on_a_toy_split():
+    X_train = pd.DataFrame({"a": ["x", "x", "y"], "b": ["p", "q", "p"]})
+    X_test = pd.DataFrame({"a": ["x"], "b": ["p"]})
+    result = train.split_diagnostics(X_train, X_test, np.array([0, 0, 1]), np.array([0]))
+    assert result["test_rows_with_exact_copy_in_train"] == 1
+    assert result["train_rows_one_attribute_apart"] == {"min": 2, "median": 2.0, "max": 2}
+    assert result["neighbours_with_the_other_class"] == 1
+    assert result["majority_class_baseline_test_accuracy"] == 1.0

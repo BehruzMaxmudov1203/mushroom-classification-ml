@@ -10,10 +10,10 @@ A study of how much of the UCI Mushroom benchmark is explained by a few simple a
 
 ## Key findings
 
-All numbers come from `reports/metrics.json`, written by `python -m src.train`.
+All results come from `reports/metrics.json`, written by `python -m src.train`.
 
 - The dataset is almost deterministic. A decision tree that sees only `odor` reaches a cross-validated accuracy of **0.9851 ± 0.0032**; with all 21 attributes a decision tree reaches 0.9997 ± 0.0006.
-- With one-hot encoding, all four models score at least 0.9994 mean CV accuracy, so the ranking between them is not meaningful. The earlier version encoded nominal attributes as integers with `LabelEncoder`; with such integer codes Logistic Regression reaches only 0.9477 ± 0.0043 CV accuracy (one-hot: 0.9994 ± 0.0012), so the old ranking was an encoding artefact.
+- With one-hot encoding, the four models' mean CV accuracies range from 0.9994 to 1.0000, so the ranking between them is not meaningful. The earlier version encoded nominal attributes as integers with `LabelEncoder`; with such integer codes Logistic Regression reaches only 0.9477 ± 0.0043 CV accuracy (one-hot: 0.9994 ± 0.0012), so the old ranking was an encoding artefact.
 - Selected by CV: **Random Forest**. On the held-out test set (1,625 rows, used once) it has accuracy 1.0000 and 0 false negatives. A perfect score on this split says nothing about real mushrooms (see Limitations).
 
 ## Results
@@ -99,6 +99,7 @@ The tree has 7 leaves and a CV accuracy of 0.9860 ± 0.0030. `odor_n > 0.50` mea
 4. Compare Decision Tree, Logistic Regression, K-Nearest Neighbors and Random Forest with `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` on the training set.
 5. Refit the selected model on the full training set and evaluate it once on the test set.
 6. Interpretability: single-attribute CV accuracy, accuracy by tree depth, and `sklearn.tree.export_text` rules of a depth-limited tree.
+7. Split diagnostics, after model selection: for each test row, the training rows that differ from it in one attribute, and the test accuracy of always predicting the more frequent training class.
 
 ## Dataset
 
@@ -115,7 +116,7 @@ mushroom-classification-ml/
 ├── notebooks/
 │   └── mushroom_classification.ipynb  # original exploratory notebook (superseded, see note inside)
 ├── reports/
-│   ├── metrics.json                   # every number quoted in this README
+│   ├── metrics.json                   # all results quoted in this README
 │   └── decision_rules.txt             # export_text rules of the depth-limited tree
 ├── src/
 │   └── train.py                       # pipeline and CLI
@@ -145,12 +146,12 @@ ruff check . && ruff format --check .
 pytest --cov
 ```
 
-The contract tests re-run the pipeline and check that `reports/metrics.json` and the numbers in this README match. All random seeds are fixed (`random_state=42`); library versions used for the committed reports are recorded in `reports/metrics.json`.
+The contract tests re-run the pipeline, compare the fresh results with `reports/metrics.json`, and check that the numbers quoted in this README match that file and the data. All random seeds are fixed (`random_state=42`); library versions used for the committed reports are recorded in `reports/metrics.json`.
 
 ## Limitations
 
 - **Do not use this model, or any model trained on this dataset, to decide whether a mushroom is edible.** According to the UCI description, the rows are hypothetical samples of 23 species of the Agaricus and Lepiota family derived from a field guide, and species of unknown edibility were merged into the poisonous class. The data cover a small part of real mushroom diversity, and in practice attributes such as odor would have to be judged by a person, which adds errors this dataset does not contain.
-- **Near-duplicate rows.** No test row is an exact copy of a training row, but every test row has at least 2 (median 9) training rows that differ from it in exactly one of the 21 attributes, and all of those rows have the same class. The perfect test score therefore shows that the classes are separable inside this generated table; it is not evidence that a model generalises. For scale, always predicting the more frequent class scores 0.5182 on the test set.
+- **Near-duplicate rows.** No test row is an exact copy of a training row, but every test row has at least 2 (median 9) training rows that differ from it in exactly one of the 21 attributes, and all of those rows have the same class. The perfect test score therefore shows that the classes are separable inside this generated table; it is not evidence that a model generalises. For scale, always predicting the more frequent class scores 0.5182 on the test set. These figures are recorded under `split_diagnostics` in `reports/metrics.json`.
 - The near-perfect scores reflect how separable this benchmark is, not the quality of the models. A single split and 5-fold CV on 8,124 rows cannot show how a model behaves on mushrooms outside the dataset.
 - The selected model is not saved and there is no prediction interface; the project is an analysis, not an application.
 - The notebook in `notebooks/` is the original exploratory version and uses the superseded protocol.

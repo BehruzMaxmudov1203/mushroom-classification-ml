@@ -17,7 +17,8 @@
     "encoding": "OneHotEncoder(handle_unknown='ignore') inside each Pipeline",
     "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42) on the training set",
     "selection": "highest mean CV F1 (poisonous = positive); ties: accuracy, lower std, candidate order",
-    "test_set": "used once, for the selected model only"
+    "test_set": "used once, for the selected model only",
+    "split_diagnostics": "computed after model selection; not used by it"
   },
   "cv_results": {
     "Decision Tree": {
@@ -216,6 +217,18 @@
       "cv_accuracy_mean": 0.985998578788417,
       "cv_accuracy_std": 0.002972965340071315
     }
+  },
+  "split_diagnostics": {
+    "n_attributes": 21,
+    "test_rows_with_exact_copy_in_train": 0,
+    "train_rows_one_attribute_apart": {
+      "min": 2,
+      "median": 9.0,
+      "max": 13
+    },
+    "test_rows_without_such_a_neighbour": 0,
+    "neighbours_with_the_other_class": 0,
+    "majority_class_baseline_test_accuracy": 0.5181538461538462
   },
   "environment": {
     "python": "3.12.10",
