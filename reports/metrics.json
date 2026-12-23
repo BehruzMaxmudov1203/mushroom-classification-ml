@@ -1,0 +1,239 @@
+{
+  "data": {
+    "n_samples": 8124,
+    "n_features": 21,
+    "class_counts": {
+      "e": 4208,
+      "p": 3916
+    },
+    "dropped_constant_columns": [
+      "veil-type"
+    ],
+    "n_train": 6499,
+    "n_test": 1625
+  },
+  "protocol": {
+    "split": "stratified train/test split, test_size=0.2, random_state=42",
+    "encoding": "OneHotEncoder(handle_unknown='ignore') inside each Pipeline",
+    "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42) on the training set",
+    "selection": "highest mean CV F1 (poisonous = positive); ties: accuracy, lower std, candidate order",
+    "test_set": "used once, for the selected model only",
+    "split_diagnostics": "computed after model selection; not used by it"
+  },
+  "cv_results": {
+    "Decision Tree": {
+      "accuracy_mean": 0.9996923076923077,
+      "accuracy_std": 0.0006153846153845955,
+      "f1_mean": 0.9996805111821085,
+      "f1_std": 0.0006389776357827336,
+      "precision_mean": 1.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.9993620414673046,
+      "recall_std": 0.0012759170653907415
+    },
+    "Logistic Regression": {
+      "accuracy_mean": 0.9993846153846153,
+      "accuracy_std": 0.0012307692307692351,
+      "f1_mean": 0.99936,
+      "f1_std": 0.0012799999999999923,
+      "precision_mean": 1.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.9987240829346092,
+      "recall_std": 0.0025518341307814827
+    },
+    "K-Nearest Neighbors": {
+      "accuracy_mean": 0.9993846153846153,
+      "accuracy_std": 0.0012307692307692351,
+      "f1_mean": 0.99936,
+      "f1_std": 0.0012799999999999923,
+      "precision_mean": 1.0,
+      "precision_std": 0.0,
+      "recall_mean": 0.9987240829346092,
+      "recall_std": 0.0025518341307814827
+    },
+    "Random Forest": {
+      "accuracy_mean": 1.0,
+      "accuracy_std": 0.0,
+      "f1_mean": 1.0,
+      "f1_std": 0.0,
+      "precision_mean": 1.0,
+      "precision_std": 0.0,
+      "recall_mean": 1.0,
+      "recall_std": 0.0
+    }
+  },
+  "selected_model": "Random Forest",
+  "test": {
+    "n_samples": 1625,
+    "accuracy": 1.0,
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "confusion_matrix": {
+      "tn": 842,
+      "fp": 0,
+      "fn": 0,
+      "tp": 783
+    }
+  },
+  "interpretability": {
+    "all_features_decision_tree_cv_accuracy": {
+      "mean": 0.9996923076923077,
+      "std": 0.0006153846153845955
+    },
+    "single_feature_cv_accuracy": {
+      "odor": {
+        "mean": 0.9850753834310415,
+        "std": 0.0032467003110191557
+      },
+      "spore-print-color": {
+        "mean": 0.8692117013086988,
+        "std": 0.008916319339815343
+      },
+      "gill-color": {
+        "mean": 0.8042798602475276,
+        "std": 0.009816101593678926
+      },
+      "stalk-surface-above-ring": {
+        "mean": 0.7767376088115119,
+        "std": 0.01188354048313777
+      },
+      "ring-type": {
+        "mean": 0.7752002131817374,
+        "std": 0.016154748468273968
+      },
+      "stalk-surface-below-ring": {
+        "mean": 0.7673507431752234,
+        "std": 0.009742344739190981
+      },
+      "gill-size": {
+        "mean": 0.7519616272872625,
+        "std": 0.007426546990794454
+      },
+      "bruises": {
+        "mean": 0.7445781962456327,
+        "std": 0.01025903940292403
+      },
+      "population": {
+        "mean": 0.7219579558240067,
+        "std": 0.0065430904270854275
+      },
+      "stalk-color-above-ring": {
+        "mean": 0.7176496713448215,
+        "std": 0.01553839122597741
+      },
+      "stalk-color-below-ring": {
+        "mean": 0.7158036359329661,
+        "std": 0.00904631528415907
+      },
+      "habitat": {
+        "mean": 0.6871811452596671,
+        "std": 0.008670719399480224
+      },
+      "stalk-root": {
+        "mean": 0.6437923846746018,
+        "std": 0.008226143393939366
+      },
+      "gill-spacing": {
+        "mean": 0.6157861076567774,
+        "std": 0.006873794081878882
+      },
+      "cap-color": {
+        "mean": 0.5944019660093564,
+        "std": 0.010704080174274143
+      },
+      "cap-surface": {
+        "mean": 0.577473441108545,
+        "std": 0.004898663525809652
+      },
+      "cap-shape": {
+        "mean": 0.5623946230828448,
+        "std": 0.007612242751011365
+      },
+      "stalk-shape": {
+        "mean": 0.553775685438503,
+        "std": 0.015598168544490995
+      },
+      "ring-number": {
+        "mean": 0.5382373423343401,
+        "std": 0.006204570489085689
+      },
+      "veil-color": {
+        "mean": 0.5186952093326227,
+        "std": 0.00030919418927874415
+      },
+      "gill-attachment": {
+        "mean": 0.5179258601290935,
+        "std": 0.00030913089822585087
+      }
+    },
+    "depth_curve_cv_accuracy": {
+      "1": {
+        "accuracy_mean": 0.8870605791437199,
+        "accuracy_std": 0.004678280203375303
+      },
+      "2": {
+        "accuracy_mean": 0.9555324213892342,
+        "accuracy_std": 0.0044888722895217266
+      },
+      "3": {
+        "accuracy_mean": 0.985998578788417,
+        "accuracy_std": 0.002972965340071315
+      },
+      "4": {
+        "accuracy_mean": 0.9926144371409962,
+        "accuracy_std": 0.0022075803476096553
+      },
+      "5": {
+        "accuracy_mean": 0.9996923076923077,
+        "accuracy_std": 0.0006153846153845955
+      },
+      "6": {
+        "accuracy_mean": 0.9996923076923077,
+        "accuracy_std": 0.0006153846153845955
+      }
+    },
+    "ordinal_encoding_cv_accuracy": {
+      "Decision Tree": {
+        "accuracy_mean": 0.9996923076923077,
+        "accuracy_std": 0.0006153846153845955
+      },
+      "Logistic Regression": {
+        "accuracy_mean": 0.9476850832000947,
+        "accuracy_std": 0.004315162963480107
+      },
+      "K-Nearest Neighbors": {
+        "accuracy_mean": 0.9966147924438917,
+        "accuracy_std": 0.0025092640376559597
+      },
+      "Random Forest": {
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0
+      }
+    },
+    "rules_tree": {
+      "max_depth": 3,
+      "n_leaves": 7,
+      "cv_accuracy_mean": 0.985998578788417,
+      "cv_accuracy_std": 0.002972965340071315
+    }
+  },
+  "split_diagnostics": {
+    "n_attributes": 21,
+    "test_rows_with_exact_copy_in_train": 0,
+    "train_rows_one_attribute_apart": {
+      "min": 2,
+      "median": 9.0,
+      "max": 13
+    },
+    "test_rows_without_such_a_neighbour": 0,
+    "neighbours_with_the_other_class": 0,
+    "majority_class_baseline_test_accuracy": 0.5181538461538462
+  },
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0"
+  }
+}
